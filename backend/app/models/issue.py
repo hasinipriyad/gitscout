@@ -15,5 +15,6 @@ class Issue(Base):
     title: Mapped[str]
     body: Mapped[str | None]
     url: Mapped[str]
+    state: Mapped[str]
     labels: Mapped[list[str]] = mapped_column(ARRAY(String))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
