@@ -8,15 +8,17 @@ GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 
 def fetch_issues(repo):
     url = f"https://api.github.com/repos/{repo}/issues"
-    headers = {"Authorization": f"Bearer: {GITHUB_TOKEN}"}
-    response = httpx.get(url,headers=headers)
-    response.raise_for_status()
-    items = response.json()
-    return [item for item in items if "pull_request" not in item]
+    headers = {"Authorization": f"Bearer {GITHUB_TOKEN}"}
+    params = {"per_page": 100, "sort": "created", "direction": "asc"}
+    issues = []
 
-if __name__ == "__main__":
-    issues = fetch_issues("pandas-dev/pandas")
-    
-    for issue in issues:
-        labels = [label["name"] for label in issue["labels"]]
-        print(issue["html_url"])
+    while url:
+        response = httpx.get(url, headers=headers, params=params, timeout=30)
+        response.raise_for_status()
+        items = response.json()
+        issues.extend(item for item in items if "pull_request" not in item)
+
+        url = response.links.get("next", {}).get("url")
+        params = None
+
+    return issues
